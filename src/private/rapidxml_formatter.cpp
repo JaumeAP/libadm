@@ -10,13 +10,13 @@ namespace adm {
     namespace detail {
       template <typename F>
       auto wrapWithTimeRef(F fn, TimeReference timeReference) {
-        return [fn, timeReference](XmlNode &node, auto const &element) {
+        return [fn, timeReference](XmlNode& node, auto const& element) {
           fn(node, element, timeReference);
         };
       }
 
       template <typename T>
-      void addBlockTimeParameters(T const &block, XmlNode &node,
+      void addBlockTimeParameters(T const& block, XmlNode& node,
                                   TimeReference timeReference) {
         if (timeReference == TimeReference::TOTAL) {
           node.addOptionalAttribute<Rtime>(&block, "rtime");
@@ -27,27 +27,27 @@ namespace adm {
         }
       }
 
-      std::string toString(const std::string &string) { return string; }
-      std::string toString(const Time &time) { return formatTimecode(time); }
-      std::string toString(const AudioProgrammeId &id) { return formatId(id); }
-      std::string toString(const AudioContentId &id) { return formatId(id); }
-      std::string toString(const AudioObjectId &id) { return formatId(id); }
-      std::string toString(const AudioPackFormatId &id) { return formatId(id); }
-      std::string toString(const AudioChannelFormatId &id) {
+      std::string toString(const std::string& string) { return string; }
+      std::string toString(const Time& time) { return formatTimecode(time); }
+      std::string toString(const AudioProgrammeId& id) { return formatId(id); }
+      std::string toString(const AudioContentId& id) { return formatId(id); }
+      std::string toString(const AudioObjectId& id) { return formatId(id); }
+      std::string toString(const AudioPackFormatId& id) { return formatId(id); }
+      std::string toString(const AudioChannelFormatId& id) {
         return formatId(id);
       }
-      std::string toString(const AudioBlockFormatId &id) {
+      std::string toString(const AudioBlockFormatId& id) {
         return formatId(id);
       }
-      std::string toString(const AudioStreamFormatId &id) {
+      std::string toString(const AudioStreamFormatId& id) {
         return formatId(id);
       }
-      std::string toString(const AudioTrackFormatId &id) {
+      std::string toString(const AudioTrackFormatId& id) {
         return formatId(id);
       }
-      std::string toString(const AudioTrackUidId &id) { return formatId(id); }
-      std::string toString(const FrameFormatId &id) { return formatId(id); }
-      std::string toString(const TransportId &id) { return formatId(id); }
+      std::string toString(const AudioTrackUidId& id) { return formatId(id); }
+      std::string toString(const FrameFormatId& id) { return formatId(id); }
+      std::string toString(const TransportId& id) { return formatId(id); }
       std::string toString(FrameType frameType) {
         return formatValue(frameType);
       }
@@ -59,11 +59,11 @@ namespace adm {
       }
 
       struct MultiElementAttributeFormatter {
-        MultiElementAttributeFormatter(const std::string &a,
-                                       const std::string &v)
+        MultiElementAttributeFormatter(const std::string& a,
+                                       const std::string& v)
             : attribute(a), value(v) {}
         template <typename Element>
-        void operator()(XmlNode &node, Element element) {
+        void operator()(XmlNode& node, Element element) {
           node.addAttribute(attribute, value);
           node.setValue(element.get());
         }
@@ -72,14 +72,53 @@ namespace adm {
       };
 
       MultiElementAttributeFormatter formatMultiElementAttribute(
-          const std::string &attribute, const std::string &value) {
+          const std::string& attribute, const std::string& value) {
         return MultiElementAttributeFormatter(attribute, value);
       }
 
     }  // namespace detail
 
+    void formatAudioProgrammeReferenceScreen(
+        XmlNode& node, const AudioProgrammeReferenceScreen& screen) {
+      node.addOptionalAttribute<CoordinateMode>(&screen, "coordinateMode");
+    }
+
+    template <typename T>
+    void formatRendererCommon(XmlNode& node, const T& renderer) {
+      node.addOptionalAttribute<RendererUri>(&renderer, "uri");
+      node.addOptionalAttribute<RendererName>(&renderer, "name");
+      node.addOptionalAttribute<RendererVersion>(&renderer, "version");
+      node.addOptionalAttribute<CoordinateMode>(&renderer, "coordinateMode");
+    }
+
+    void formatAuthoringRenderer(XmlNode& node,
+                                 const AuthoringRenderer& renderer) {
+      formatRendererCommon(node, renderer);
+      for (auto const& packRef : renderer.getReferences<AudioPackFormat>()) {
+        node.addElement("audioPackFormatIDRef",
+                        formatId(packRef->template get<AudioPackFormatId>()));
+      }
+    }
+
+    void formatReferenceLayout(XmlNode& node, const ReferenceLayout& layout) {
+      node.addElement("audioPackFormatIDRef",
+                      formatId(layout.get()->get<AudioPackFormatId>()));
+    }
+
+    void formatAuthoringInformation(XmlNode& node,
+                                    const AuthoringInformation& info) {
+      for (auto const& layout : info.get<ReferenceLayouts>()) {
+        auto layoutNode = node.addNode("referenceLayout");
+        formatReferenceLayout(layoutNode, layout);
+      }
+      for (auto const& renderer : info.get<Renderers>()) {
+        auto rendererNode = node.addNode("renderer");
+        formatAuthoringRenderer(rendererNode, renderer);
+      }
+    }
+
     void formatAudioProgramme(
-        XmlNode &node, const std::shared_ptr<const AudioProgramme> programme) {
+        XmlNode& node, const std::shared_ptr<const AudioProgramme> programme) {
       // clang-format off
       node.addAttribute<AudioProgrammeId>(programme, "audioProgrammeID");
       node.addOptionalAttribute<AudioProgrammeName>(programme, "audioProgrammeName");
@@ -89,11 +128,27 @@ namespace adm {
       node.addOptionalAttribute<MaxDuckingDepth>(programme, "maxDuckingDepth");
       node.addReferences<AudioContent, AudioContentId>(programme, "audioContentIDRef");
       node.addVectorElements<LoudnessMetadatas>(programme, "loudnessMetadata", &formatLoudnessMetadata);
+      node.addOptionalElement<AuthoringInformation>(programme, "authoringInformation", &formatAuthoringInformation);
+      node.addOptionalElement<AudioProgrammeReferenceScreen>(programme, "audioProgrammeReferenceScreen", &formatAudioProgrammeReferenceScreen);
       node.addVectorElements<Labels>(programme, "audioProgrammeLabel", &formatLabel);
       // clang-format on
     }
 
-    void formatLoudnessMetadata(XmlNode &node,
+    void formatLoudnessRenderer(XmlNode& node,
+                                const LoudnessRenderer& renderer) {
+      formatRendererCommon(node, renderer);
+      if (renderer.has<RendererPackFormatIdRef>()) {
+        auto const& packRef = renderer.get<RendererPackFormatIdRef>();
+        node.addElement("audioPackFormatIDRef",
+                        formatId(packRef->get<AudioPackFormatId>()));
+      }
+      for (auto const& objectRef : renderer.getReferences<AudioObject>()) {
+        node.addElement("audioObjectIDRef",
+                        formatId(objectRef->get<AudioObjectId>()));
+      }
+    }
+
+    void formatLoudnessMetadata(XmlNode& node,
                                 const LoudnessMetadata loudnessMetadata) {
       node.addOptionalAttribute<LoudnessMethod>(&loudnessMetadata,
                                                 "loudnessMethod");
@@ -110,9 +165,11 @@ namespace adm {
       node.addOptionalElement<MaxShortTerm>(&loudnessMetadata, "maxShortTerm");
       node.addOptionalElement<DialogueLoudness>(&loudnessMetadata,
                                                 "dialogueLoudness");
+      node.addOptionalElement<LoudnessRenderer>(&loudnessMetadata, "renderer",
+                                                &formatLoudnessRenderer);
     }
 
-    void formatAudioContent(XmlNode &node,
+    void formatAudioContent(XmlNode& node,
                             std::shared_ptr<const AudioContent> content) {
       // clang-format off
       node.addAttribute<AudioContentId>(content, "audioContentID");
@@ -128,14 +185,14 @@ namespace adm {
     }
 
     void formatNonDialogueContentKind(
-        XmlNode &node, const NonDialogueContentKind contentKind) {
+        XmlNode& node, const NonDialogueContentKind contentKind) {
       // clang-format off
       node.addAttribute("nonDialogueContentKind", std::to_string(contentKind.get()));
       node.setValue(std::string("0"));
       // clang-format on
     }
 
-    void formatDialogueContentKind(XmlNode &node,
+    void formatDialogueContentKind(XmlNode& node,
                                    const DialogueContentKind contentKind) {
       // clang-format off
       node.addAttribute("dialogueContentKind", std::to_string(contentKind.get()));
@@ -143,7 +200,7 @@ namespace adm {
       // clang-format on
     }
 
-    void formatMixedContentKind(XmlNode &node,
+    void formatMixedContentKind(XmlNode& node,
                                 const MixedContentKind contentKind) {
       // clang-format off
       node.addAttribute("mixedContentKind", std::to_string(contentKind.get()));
@@ -151,7 +208,7 @@ namespace adm {
       // clang-format on
     }
 
-    void formatAudioObject(XmlNode &node,
+    void formatAudioObject(XmlNode& node,
                            std::shared_ptr<const AudioObject> object) {
       // clang-format off
       node.addAttribute<AudioObjectId>(object, "audioObjectID");
@@ -181,7 +238,7 @@ namespace adm {
     }
 
     void formatAudioObjectInteraction(
-        XmlNode &node, const AudioObjectInteraction &objectInteraction) {
+        XmlNode& node, const AudioObjectInteraction& objectInteraction) {
       // clang-format off
       node.addAttribute<OnOffInteract>(&objectInteraction, "onOffInteract");
       node.addOptionalAttribute<GainInteract>(&objectInteraction, "gainInteract");
@@ -192,8 +249,8 @@ namespace adm {
     }
 
     void formatGainInteractionRange(
-        XmlNode &parentNode, const std::string &name,
-        const GainInteractionRange &gainInteraction) {
+        XmlNode& parentNode, const std::string& name,
+        const GainInteractionRange& gainInteraction) {
       if (gainInteraction.has<GainInteractionMin>()) {
         auto minNode = parentNode.addNode(name);
         minNode.addAttribute("bound", "min");
@@ -206,7 +263,7 @@ namespace adm {
       }
     }
 
-    void formatLabel(XmlNode &node, const Label &label) {
+    void formatLabel(XmlNode& node, const Label& label) {
       if (label.has<LabelValue>()) {
         node.setValue(label.get<LabelValue>().get());
       }
@@ -216,13 +273,13 @@ namespace adm {
     }
 
     void formatAudioComplementaryObjectGroupLabel(
-        XmlNode &node, const AudioComplementaryObjectGroupLabel &label) {
+        XmlNode& node, const AudioComplementaryObjectGroupLabel& label) {
       formatLabel(node, label.get());
     }
 
     void formatPositionInteractionRange(
-        XmlNode &parentNode, const std::string &name,
-        const PositionInteractionRange &positionInteraction) {
+        XmlNode& parentNode, const std::string& name,
+        const PositionInteractionRange& positionInteraction) {
       if (positionInteraction.has<AzimuthInteractionMin>()) {
         auto minNode = parentNode.addNode(name);
         minNode.addAttribute("coordinate", "azimuth");
@@ -298,7 +355,7 @@ namespace adm {
     }
 
     void formatAudioPackFormat(
-        XmlNode &node, std::shared_ptr<const AudioPackFormat> packFormat) {
+        XmlNode& node, std::shared_ptr<const AudioPackFormat> packFormat) {
       // clang-format off
       node.addAttribute<AudioPackFormatId>(packFormat, "audioPackFormatID");
       node.addOptionalAttribute<AudioPackFormatName>(packFormat, "audioPackFormatName");
@@ -311,7 +368,7 @@ namespace adm {
     }
 
     void formatAudioChannelFormat(
-        XmlNode &node, std::shared_ptr<const AudioChannelFormat> channelFormat,
+        XmlNode& node, std::shared_ptr<const AudioChannelFormat> channelFormat,
         TimeReference timeReference) {
       // clang-format off
       node.addAttribute<AudioChannelFormatId>(channelFormat, "audioChannelFormatID");
@@ -336,7 +393,7 @@ namespace adm {
     }
 
     void formatBlockFormatDirectSpeakers(
-        XmlNode &node, const AudioBlockFormatDirectSpeakers &audioBlock,
+        XmlNode& node, const AudioBlockFormatDirectSpeakers& audioBlock,
         TimeReference timeReference) {
       // clang-format off
       node.addAttribute<AudioBlockFormatId>(&audioBlock, "audioBlockFormatID");
@@ -349,6 +406,7 @@ namespace adm {
       if(audioBlock.has<CartesianSpeakerPosition>()) {
         node.addMultiElement<CartesianSpeakerPosition>(&audioBlock, "position", &formatCartesianSpeakerPosition);
       }
+      node.addOptionalElement<Cartesian>(&audioBlock, "cartesian");
 
       node.addOptionalElement<HeadLocked>(&audioBlock, "headLocked");
       node.addOptionalElement<HeadphoneVirtualise>(&audioBlock, "headphoneVirtualise", &formatHeadphoneVirtualise);
@@ -357,17 +415,17 @@ namespace adm {
       node.addOptionalElement<Importance>(&audioBlock, "importance");
     }
 
-    void formatSpeakerLabels(XmlNode &parentNode, const std::string &name,
-                             const SpeakerLabels &speakerLabels) {
-      for (const auto &speakerLabel : speakerLabels) {
+    void formatSpeakerLabels(XmlNode& parentNode, const std::string& name,
+                             const SpeakerLabels& speakerLabels) {
+      for (const auto& speakerLabel : speakerLabels) {
         auto speakerLabelNode = parentNode.addNode(name);
         speakerLabelNode.setValue(speakerLabel);
       }
     }
 
     void formatSphericalSpeakerPosition(
-        XmlNode &parentNode, const std::string &name,
-        const SphericalSpeakerPosition &position) {
+        XmlNode& parentNode, const std::string& name,
+        const SphericalSpeakerPosition& position) {
       auto azimuthNode = parentNode.addNode(name);
       azimuthNode.addAttribute("coordinate", "azimuth");
       if (position.has<ScreenEdgeLock>()) {
@@ -377,13 +435,13 @@ namespace adm {
       }
       azimuthNode.setValue(position.get<Azimuth>());
       parentNode.addOptionalElement<AzimuthMin>(
-          &position, name, [](XmlNode &node, AzimuthMin const &min) {
+          &position, name, [](XmlNode& node, AzimuthMin const& min) {
             node.addAttribute("coordinate", "azimuth");
             node.addAttribute("bound", "min");
             node.setValue(min.get());
           });
       parentNode.addOptionalElement<AzimuthMax>(
-          &position, name, [](XmlNode &node, AzimuthMax const &max) {
+          &position, name, [](XmlNode& node, AzimuthMax const& max) {
             node.addAttribute("coordinate", "azimuth");
             node.addAttribute("bound", "max");
             node.setValue(max.get());
@@ -399,31 +457,31 @@ namespace adm {
       elevationNode.setValue(position.get<Elevation>());
 
       parentNode.addOptionalElement<ElevationMin>(
-          &position, name, [](XmlNode &node, ElevationMin const &min) {
+          &position, name, [](XmlNode& node, ElevationMin const& min) {
             node.addAttribute("coordinate", "elevation");
             node.addAttribute("bound", "min");
             node.setValue(min.get());
           });
       parentNode.addOptionalElement<ElevationMax>(
-          &position, name, [](XmlNode &node, ElevationMax const &max) {
+          &position, name, [](XmlNode& node, ElevationMax const& max) {
             node.addAttribute("coordinate", "elevation");
             node.addAttribute("bound", "max");
             node.setValue(max.get());
           });
 
       parentNode.addOptionalElement<Distance>(
-          &position, name, [](XmlNode &node, Distance const &distance) {
+          &position, name, [](XmlNode& node, Distance const& distance) {
             node.addAttribute("coordinate", "distance");
             node.setValue(distance.get());
           });
       parentNode.addOptionalElement<DistanceMin>(
-          &position, name, [](XmlNode &node, DistanceMin const &min) {
+          &position, name, [](XmlNode& node, DistanceMin const& min) {
             node.addAttribute("coordinate", "distance");
             node.addAttribute("bound", "min");
             node.setValue(min.get());
           });
       parentNode.addOptionalElement<DistanceMax>(
-          &position, name, [](XmlNode &node, DistanceMax const &max) {
+          &position, name, [](XmlNode& node, DistanceMax const& max) {
             node.addAttribute("coordinate", "distance");
             node.addAttribute("bound", "max");
             node.setValue(max.get());
@@ -431,8 +489,8 @@ namespace adm {
     }
 
     void formatCartesianSpeakerPosition(
-        XmlNode &parentNode, const std::string &name,
-        const CartesianSpeakerPosition &position) {
+        XmlNode& parentNode, const std::string& name,
+        const CartesianSpeakerPosition& position) {
       auto xNode = parentNode.addNode(name);
       xNode.addAttribute("coordinate", "X");
       if (position.has<ScreenEdgeLock>()) {
@@ -443,13 +501,13 @@ namespace adm {
       xNode.setValue(position.get<X>());
 
       parentNode.addOptionalElement<XMin>(
-          &position, name, [](XmlNode &node, XMin const &min) {
+          &position, name, [](XmlNode& node, XMin const& min) {
             node.addAttribute("coordinate", "X");
             node.addAttribute("bound", "min");
             node.setValue(min.get());
           });
       parentNode.addOptionalElement<XMax>(
-          &position, name, [](XmlNode &node, XMax const &max) {
+          &position, name, [](XmlNode& node, XMax const& max) {
             node.addAttribute("coordinate", "X");
             node.addAttribute("bound", "max");
             node.setValue(max.get());
@@ -465,39 +523,39 @@ namespace adm {
       yNode.setValue(position.get<Y>());
 
       parentNode.addOptionalElement<YMin>(
-          &position, name, [](XmlNode &node, YMin const &min) {
+          &position, name, [](XmlNode& node, YMin const& min) {
             node.addAttribute("coordinate", "Y");
             node.addAttribute("bound", "min");
             node.setValue(min.get());
           });
       parentNode.addOptionalElement<YMax>(
-          &position, name, [](XmlNode &node, YMax const &max) {
+          &position, name, [](XmlNode& node, YMax const& max) {
             node.addAttribute("coordinate", "Y");
             node.addAttribute("bound", "max");
             node.setValue(max.get());
           });
 
       parentNode.addOptionalElement<Z>(&position, name,
-                                       [](XmlNode &node, Z const &z) {
+                                       [](XmlNode& node, Z const& z) {
                                          node.addAttribute("coordinate", "Z");
                                          node.setValue(z.get());
                                        });
       parentNode.addOptionalElement<ZMin>(
-          &position, name, [](XmlNode &node, ZMin const &min) {
+          &position, name, [](XmlNode& node, ZMin const& min) {
             node.addAttribute("coordinate", "Z");
             node.addAttribute("bound", "min");
             node.setValue(min.get());
           });
       parentNode.addOptionalElement<ZMax>(
-          &position, name, [](XmlNode &node, ZMax const &max) {
+          &position, name, [](XmlNode& node, ZMax const& max) {
             node.addAttribute("coordinate", "Z");
             node.addAttribute("bound", "max");
             node.setValue(max.get());
           });
     }
 
-    void formatFrequency(XmlNode &parentNode, const std::string &name,
-                         const Frequency &frequency) {
+    void formatFrequency(XmlNode& parentNode, const std::string& name,
+                         const Frequency& frequency) {
       if (frequency.has<LowPass>()) {
         auto lowPassNode = parentNode.addNode(name);
         lowPassNode.addAttribute("typeDefinition", "lowPass");
@@ -510,8 +568,8 @@ namespace adm {
       }
     }
 
-    void formatBlockFormatMatrix(XmlNode &node,
-                                 const AudioBlockFormatMatrix &audioBlock,
+    void formatBlockFormatMatrix(XmlNode& node,
+                                 const AudioBlockFormatMatrix& audioBlock,
                                  TimeReference timeReference) {
       // clang-format off
       node.addAttribute<AudioBlockFormatId>(&audioBlock, "audioBlockFormatID");
@@ -521,8 +579,8 @@ namespace adm {
       // clang-format on
     }
 
-    void formatBlockFormatObjects(XmlNode &node,
-                                  const AudioBlockFormatObjects &audioBlock,
+    void formatBlockFormatObjects(XmlNode& node,
+                                  const AudioBlockFormatObjects& audioBlock,
                                   TimeReference timeReference) {
       // clang-format off
       node.addAttribute<AudioBlockFormatId>(&audioBlock, "audioBlockFormatID");
@@ -546,10 +604,10 @@ namespace adm {
       node.addOptionalElement<Importance>(&audioBlock, "importance");
     }
 
-    void formatPosition(XmlNode &parentNode, const std::string &name,
-                        const Position &position) {
+    void formatPosition(XmlNode& parentNode, const std::string& name,
+                        const Position& position) {
       if (isSpherical(position)) {
-        auto sphericalPosition = boost::get<SphericalPosition>(position);
+        auto sphericalPosition = std::get<SphericalPosition>(position);
         parentNode.addElement(
             sphericalPosition.get<Azimuth>(), name,
             detail::formatMultiElementAttribute("coordinate", "azimuth"));
@@ -560,7 +618,7 @@ namespace adm {
             &sphericalPosition, name,
             detail::formatMultiElementAttribute("coordinate", "distance"));
       } else {
-        auto cartesianPosition = boost::get<CartesianPosition>(position);
+        auto cartesianPosition = std::get<CartesianPosition>(position);
         parentNode.addElement(
             cartesianPosition.get<X>(), name,
             detail::formatMultiElementAttribute("coordinate", "X"));
@@ -573,7 +631,7 @@ namespace adm {
       }
     }
 
-    void formatGain(XmlNode &node, const Gain &gain) {
+    void formatGain(XmlNode& node, const Gain& gain) {
       if (gain.isLinear()) {
         node.setValue(gain.asLinear());
       } else {
@@ -582,11 +640,11 @@ namespace adm {
       }
     }
 
-    void formatPositionOffset(XmlNode &parentNode, const std::string &name,
-                              const PositionOffset &positionOffset) {
+    void formatPositionOffset(XmlNode& parentNode, const std::string& name,
+                              const PositionOffset& positionOffset) {
       if (isSpherical(positionOffset)) {
         auto sphericalPosition =
-            boost::get<SphericalPositionOffset>(positionOffset);
+            std::get<SphericalPositionOffset>(positionOffset);
         parentNode.addOptionalElement<AzimuthOffset>(
             &sphericalPosition, name,
             detail::formatMultiElementAttribute("coordinate", "azimuth"));
@@ -598,7 +656,7 @@ namespace adm {
             detail::formatMultiElementAttribute("coordinate", "distance"));
       } else {
         auto cartesianPosition =
-            boost::get<CartesianPositionOffset>(positionOffset);
+            std::get<CartesianPositionOffset>(positionOffset);
         parentNode.addOptionalElement<XOffset>(
             &cartesianPosition, name,
             detail::formatMultiElementAttribute("coordinate", "X"));
@@ -611,13 +669,13 @@ namespace adm {
       }
     }
 
-    void formatChannelLock(XmlNode &node, const ChannelLock &channelLock) {
+    void formatChannelLock(XmlNode& node, const ChannelLock& channelLock) {
       node.addOptionalAttribute<MaxDistance>(&channelLock, "maxDistance");
       node.setValue(channelLock.get<ChannelLockFlag>());
     }
 
-    void formatObjectDivergence(XmlNode &node,
-                                const ObjectDivergence &objectDivergence) {
+    void formatObjectDivergence(XmlNode& node,
+                                const ObjectDivergence& objectDivergence) {
       // clang-format off
       node.addOptionalAttribute<AzimuthRange>(&objectDivergence, "azimuthRange");
       node.addOptionalAttribute<PositionRange>(&objectDivergence, "positionRange");
@@ -625,15 +683,15 @@ namespace adm {
       // clang-format on
     }
 
-    void formatJumpPosition(XmlNode &node, const JumpPosition &jumpPosition) {
+    void formatJumpPosition(XmlNode& node, const JumpPosition& jumpPosition) {
       // clang-format off
       node.addOptionalAttribute<InterpolationLength>(&jumpPosition, "interpolationLength", &formatInterpolationLength);
       node.setValue(jumpPosition.get<JumpPositionFlag>());
       // clang-format on
     }
 
-    void formatBlockFormatHoa(XmlNode &node,
-                              const AudioBlockFormatHoa &audioBlock,
+    void formatBlockFormatHoa(XmlNode& node,
+                              const AudioBlockFormatHoa& audioBlock,
                               TimeReference timeReference) {
       // clang-format off
       node.addAttribute<AudioBlockFormatId>(&audioBlock, "audioBlockFormatID");
@@ -652,8 +710,8 @@ namespace adm {
       node.addOptionalElement<Importance>(&audioBlock, "importance");
     }
 
-    void formatBlockFormatBinaural(XmlNode &node,
-                                   const AudioBlockFormatBinaural &audioBlock,
+    void formatBlockFormatBinaural(XmlNode& node,
+                                   const AudioBlockFormatBinaural& audioBlock,
                                    TimeReference timeReference) {
       // clang-format off
       node.addAttribute<AudioBlockFormatId>(&audioBlock, "audioBlockFormatID");
@@ -665,7 +723,7 @@ namespace adm {
     }
 
     void formatAudioStreamFormat(
-        XmlNode &node, std::shared_ptr<const AudioStreamFormat> streamFormat) {
+        XmlNode& node, std::shared_ptr<const AudioStreamFormat> streamFormat) {
       // clang-format off
       node.addAttribute<AudioStreamFormatId>(streamFormat, "audioStreamFormatID");
       node.addOptionalAttribute<AudioStreamFormatName>(streamFormat, "audioStreamFormatName");
@@ -679,7 +737,7 @@ namespace adm {
     }
 
     void formatAudioTrackFormat(
-        XmlNode &node, std::shared_ptr<const AudioTrackFormat> trackFormat) {
+        XmlNode& node, std::shared_ptr<const AudioTrackFormat> trackFormat) {
       // clang-format off
       node.addAttribute<AudioTrackFormatId>(trackFormat, "audioTrackFormatID");
       node.addOptionalAttribute<AudioTrackFormatName>(trackFormat, "audioTrackFormatName");
@@ -690,13 +748,13 @@ namespace adm {
     }
 
     void formatHeadphoneVirtualise(
-        XmlNode &node, const HeadphoneVirtualise &headphoneVirtualise) {
+        XmlNode& node, const HeadphoneVirtualise& headphoneVirtualise) {
       node.addOptionalAttribute<Bypass>(&headphoneVirtualise, "bypass");
       node.addOptionalAttribute<DirectToReverberantRatio>(&headphoneVirtualise,
                                                           "DRR");
     }
 
-    void formatAudioTrackUid(XmlNode &node,
+    void formatAudioTrackUid(XmlNode& node,
                              std::shared_ptr<const AudioTrackUid> trackUid) {
       node.addAttribute<AudioTrackUidId>(trackUid, "UID");
       node.addOptionalAttribute<SampleRate>(trackUid, "sampleRate");
@@ -711,8 +769,8 @@ namespace adm {
 
     namespace {
       template <typename T>
-      void formatIdRef(XmlNode &parent, const ChangedIds &ids) {
-        for (auto const &ref : ids.get<T>()) {
+      void formatIdRef(XmlNode& parent, const ChangedIds& ids) {
+        for (auto const& ref : ids.get<T>()) {
           auto refNode =
               parent.addNode(detail::ChangedIdTraits<T>::elementName);
           refNode.setValue(
@@ -723,7 +781,7 @@ namespace adm {
       }
     }  // namespace
 
-    void formatChangedIds(XmlNode &node, const ChangedIds &changedIds) {
+    void formatChangedIds(XmlNode& node, const ChangedIds& changedIds) {
       formatIdRef<ChangedAudioChannelFormatIds>(node, changedIds);
       formatIdRef<ChangedAudioPackFormatIds>(node, changedIds);
       formatIdRef<ChangedAudioTrackUidIds>(node, changedIds);
@@ -734,7 +792,7 @@ namespace adm {
       formatIdRef<ChangedAudioProgrammeIds>(node, changedIds);
     }
 
-    void formatFrameFormat(XmlNode &node, const FrameFormat &format) {
+    void formatFrameFormat(XmlNode& node, const FrameFormat& format) {
       node.addAttribute<FrameFormatId>(&format, "frameFormatID");
       node.addAttribute<Start>(&format, "start");
       node.addAttribute<Duration>(&format, "duration");
@@ -749,45 +807,65 @@ namespace adm {
                                           &formatChangedIds);
     }
 
-    void formatTransportTrackFormat(XmlNode &node,
-                                    const TransportTrackFormat &format) {
+    void formatTransportTrackFormat(XmlNode& node,
+                                    const TransportTrackFormat& format) {
       node.addAttribute<TransportId>(&format, "transportID");
       node.addOptionalAttribute<TransportName>(&format, "transportName");
       node.addOptionalAttribute<NumTracks>(&format, "numTracks");
       node.addOptionalAttribute<NumIds>(&format, "numIDs");
-      for (const auto &audioTrack : format.get<AudioTracks>()) {
+      for (const auto& audioTrack : format.get<AudioTracks>()) {
         auto trackNode = node.addNode("audioTrack");
         trackNode.addAttribute<TrackId>(&audioTrack, "trackID");
         trackNode.addOptionalAttribute<FormatDescriptor>(
             &audioTrack, "formatLabel", &formatFormatLabel);
         trackNode.addOptionalAttribute<FormatDescriptor>(
             &audioTrack, "formatDefinition", &formatFormatDefinition);
-        for (const auto &uidId : audioTrack.get<AudioTrackUidRefs>()) {
+        for (const auto& uidId : audioTrack.get<AudioTrackUidRefs>()) {
           trackNode.addElement("audioTrackUIDRef", formatId(uidId));
         }
       }
     }
 
-    void formatFrameHeader(XmlNode &node, const FrameHeader &header) {
+    void formatFrameHeader(XmlNode& node, const FrameHeader& header) {
       node.addElement<FrameFormat>(header.get<FrameFormat>(), "frameFormat",
                                    &formatFrameFormat);
       node.addOptionalElement<ProfileList>(&header, "profileList",
                                            &formatProfileList);
-      for (const auto &transportTrack : header.get<TransportTrackFormats>()) {
+      for (const auto& transportTrack : header.get<TransportTrackFormats>()) {
         node.addElement(transportTrack, "transportTrackFormat",
                         &formatTransportTrackFormat);
       }
     }
 
-    void formatProfileList(XmlNode &node, const ProfileList &profileList) {
+    void formatProfileList(XmlNode& node, const ProfileList& profileList) {
       node.addVectorElements<Profiles>(&profileList, "profile", &formatProfile);
     }
 
-    void formatProfile(XmlNode &node, const Profile &profile) {
+    void formatProfile(XmlNode& node, const Profile& profile) {
       node.setValue(profile.get<ProfileValue>());
       node.addAttribute<ProfileName>(&profile, "profileName");
       node.addAttribute<ProfileVersion>(&profile, "profileVersion");
       node.addAttribute<ProfileLevel>(&profile, "profileLevel");
     }
+
+    void formatTagList(XmlNode& node, const TagList& tagList) {
+      node.addVectorElements<TagGroups>(&tagList, "tagGroup", &formatTagGroup);
+    }
+
+    void formatTagGroup(XmlNode& node, const TagGroup& tagGroup) {
+      node.addVectorElements<Tags>(&tagGroup, "tag", &formatTag);
+      node.addReferences<AudioProgramme, AudioProgrammeId>(
+          &tagGroup, "audioProgrammeIDRef");
+      node.addReferences<AudioContent, AudioContentId>(&tagGroup,
+                                                       "audioContentIDRef");
+      node.addReferences<AudioObject, AudioObjectId>(&tagGroup,
+                                                     "audioObjectIDRef");
+    }
+
+    void formatTag(XmlNode& node, const Tag& tag) {
+      node.setValue(tag.get<TagValue>());
+      node.addOptionalAttribute<TagClass>(&tag, "class");
+    }
+
   }  // namespace xml
 }  // namespace adm

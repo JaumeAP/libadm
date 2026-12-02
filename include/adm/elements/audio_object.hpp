@@ -1,7 +1,7 @@
 /// @file audio_object.hpp
 #pragma once
 
-#include <boost/optional.hpp>
+#include <optional>
 #include <memory>
 #include "adm/elements/time.hpp"
 #include "adm/elements/audio_object_id.hpp"
@@ -259,28 +259,28 @@ namespace adm {
     /// @brief Add reference to a complementary AudioObject
     ADM_EXPORT bool addComplementary(std::shared_ptr<AudioObject> object);
     /// @brief Get references to complementary AudioObjects
-    ADM_EXPORT const std::vector<std::shared_ptr<AudioObject>> &
+    ADM_EXPORT const std::vector<std::shared_ptr<AudioObject>>&
     getComplementaryObjects() const;
     /// @brief Remove reference to a complementary AudioObject
     ADM_EXPORT void removeComplementary(
-        const std::shared_ptr<AudioObject> &object);
+        const std::shared_ptr<AudioObject>& object);
     /// @brief Remove all references to complementary AudioObjects
     ADM_EXPORT void clearComplementaryObjects();
 
     /**
      * @brief Print overview to ostream
      */
-    ADM_EXPORT void print(std::ostream &os) const;
+    ADM_EXPORT void print(std::ostream& os) const;
 
     /// Get adm::Document this element belongs to
-    ADM_EXPORT const std::weak_ptr<Document> &getParent() const;
+    ADM_EXPORT const std::weak_ptr<Document>& getParent() const;
 
    private:
     friend class AudioObjectAttorney;
 
     ADM_EXPORT explicit AudioObject(AudioObjectName name);
-    ADM_EXPORT AudioObject(const AudioObject &) = default;
-    ADM_EXPORT AudioObject(AudioObject &&) = default;
+    ADM_EXPORT AudioObject(const AudioObject&) = default;
+    ADM_EXPORT AudioObject(AudioObject&&) = default;
 
     using detail::AudioObjectBase::get;
     using detail::AudioObjectBase::has;
@@ -363,13 +363,13 @@ namespace adm {
     std::vector<std::shared_ptr<AudioObject>> audioComplementaryObjects_;
     std::vector<std::shared_ptr<AudioPackFormat>> audioPackFormats_;
     std::vector<std::shared_ptr<AudioTrackUid>> audioTrackUids_;
-    boost::optional<Start> start_;
-    boost::optional<Duration> duration_;
-    boost::optional<DialogueId> dialogueId_;
-    boost::optional<Importance> importance_;
-    boost::optional<Interact> interact_;
-    boost::optional<DisableDucking> disableDucking_;
-    boost::optional<AudioObjectInteraction> audioObjectInteraction_;
+    std::optional<Start> start_;
+    std::optional<Duration> duration_;
+    std::optional<DialogueId> dialogueId_;
+    std::optional<Importance> importance_;
+    std::optional<Interact> interact_;
+    std::optional<DisableDucking> disableDucking_;
+    std::optional<AudioObjectInteraction> audioObjectInteraction_;
   };
 
   // ---- Implementation ---- //

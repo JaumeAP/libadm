@@ -36,6 +36,7 @@ add_library(adm
   elements/audio_block_format_binaural.cpp
   elements/audio_object_interaction.cpp
   elements/audio_pack_format_hoa.cpp
+  elements/authoring_information.cpp
   elements/common_parameters.cpp
   elements/time.cpp
   elements/channel_lock.cpp
@@ -44,6 +45,7 @@ add_library(adm
   elements/jump_position.cpp
   elements/label.cpp
   elements/loudness_metadata.cpp
+  elements/loudness_renderer.cpp
   elements/object_divergence.cpp
   elements/position.cpp
   elements/position_offset.cpp
@@ -54,6 +56,7 @@ add_library(adm
   elements/type_descriptor.cpp
   elements/format_descriptor.cpp
   elements/headphone_virtualise.cpp
+  elements/tag_list.cpp
   utilities/block_duration_assignment.cpp
   utilities/copy.cpp
   utilities/id_assignment.cpp
@@ -90,7 +93,6 @@ target_include_directories(adm
     $<INSTALL_INTERFACE:${ADM_INSTALL_INCLUDE_DIR}>
 )
 
-target_link_libraries(adm PUBLIC Boost::boost)
 target_link_libraries(adm PRIVATE $<BUILD_INTERFACE:rapidxml>)
 
 if (UNIX)
@@ -110,15 +112,15 @@ endif()
 target_compile_options(adm PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/bigobj>)
 
 ############################################################
-# enable C++14 support
+# enable C++17 support
 ############################################################
 if (${CMAKE_VERSION} VERSION_LESS "3.8.0")
   # Note: this is not a complete list of c++ features required by libadm.
-  # What we want is C++14 support and this is a simple way to trigger
+  # What we want is C++17 support and this is a simple way to trigger
   # this for CMake < 3.8
   target_compile_features(adm PUBLIC cxx_generic_lambdas)
 else()
-  target_compile_features(adm PUBLIC cxx_std_14)
+  target_compile_features(adm PUBLIC cxx_std_17)
 endif()
 set_target_properties(adm PROPERTIES CXX_EXTENSIONS OFF)
 

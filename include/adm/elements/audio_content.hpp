@@ -1,7 +1,7 @@
 /// @file audio_content.hpp
 #pragma once
 
-#include <boost/optional.hpp>
+#include <optional>
 #include <memory>
 #include <vector>
 #include "adm/elements/audio_content_id.hpp"
@@ -151,6 +151,10 @@ namespace adm {
     ADM_EXPORT void set(NonDialogueContentKind kind);
     ADM_EXPORT void set(DialogueContentKind kind);
     ADM_EXPORT void set(MixedContentKind kind);
+    /// @brief LoudnessMetadatas setter
+    ADM_EXPORT void set(LoudnessMetadatas loudnessMetadatas);
+    /// @brief Add a LoudnessMetadata
+    ADM_EXPORT bool add(LoudnessMetadata loudnessMetadata);
     ///@}
 
     /**
@@ -279,16 +283,17 @@ namespace adm {
     ADM_EXPORT void disconnectReferences();
 
     void setParent(std::weak_ptr<Document> document);
+    ADM_EXPORT void setLoudnessMetadataParent(std::weak_ptr<Document> document);
 
     std::weak_ptr<Document> parent_;
     AudioContentId id_;
     AudioContentName name_;
-    boost::optional<AudioContentLanguage> language_;
+    std::optional<AudioContentLanguage> language_;
     std::vector<std::shared_ptr<AudioObject>> audioObjects_;
-    boost::optional<DialogueId> dialogueId_;
-    boost::optional<NonDialogueContentKind> nonDialogueContentKind_;
-    boost::optional<DialogueContentKind> dialogueContentKind_;
-    boost::optional<MixedContentKind> mixedContentKind_;
+    std::optional<DialogueId> dialogueId_;
+    std::optional<NonDialogueContentKind> nonDialogueContentKind_;
+    std::optional<DialogueContentKind> dialogueContentKind_;
+    std::optional<MixedContentKind> mixedContentKind_;
   };
 
   ADM_EXPORT std::ostream& operator<<(

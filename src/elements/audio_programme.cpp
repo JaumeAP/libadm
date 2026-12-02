@@ -29,21 +29,25 @@ namespace adm {
   }
   AudioProgrammeLanguage AudioProgramme::get(
       detail::ParameterTraits<AudioProgrammeLanguage>::tag) const {
-    return language_.get();
+    return language_.value();
   }
   Start AudioProgramme::get(detail::ParameterTraits<Start>::tag) const {
-    return boost::get_optional_value_or(start_, startDefault);
+    return start_.value_or(startDefault);
   }
   End AudioProgramme::get(detail::ParameterTraits<End>::tag) const {
-    return end_.get();
+    return end_.value();
   }
   MaxDuckingDepth AudioProgramme::get(
       detail::ParameterTraits<MaxDuckingDepth>::tag) const {
-    return maxDuckingDepth_.get();
+    return maxDuckingDepth_.value();
   }
   AudioProgrammeReferenceScreen AudioProgramme::get(
       detail::ParameterTraits<AudioProgrammeReferenceScreen>::tag) const {
-    return refScreen_.get();
+    return refScreen_.value();
+  }
+  AuthoringInformation AudioProgramme::get(
+      detail::ParameterTraits<AuthoringInformation>::tag) const {
+    return authoringInformation_.value();
   }
 
   // ---- Has ---- //
@@ -57,26 +61,30 @@ namespace adm {
   }
   bool AudioProgramme::has(
       detail::ParameterTraits<AudioProgrammeLanguage>::tag) const {
-    return language_ != boost::none;
+    return language_ != std::nullopt;
   }
   bool AudioProgramme::has(detail::ParameterTraits<Start>::tag) const {
     return true;
   }
   bool AudioProgramme::has(detail::ParameterTraits<End>::tag) const {
-    return end_ != boost::none;
+    return end_ != std::nullopt;
   }
   bool AudioProgramme::has(
       detail::ParameterTraits<MaxDuckingDepth>::tag) const {
-    return maxDuckingDepth_ != boost::none;
+    return maxDuckingDepth_ != std::nullopt;
   }
   bool AudioProgramme::has(
       detail::ParameterTraits<AudioProgrammeReferenceScreen>::tag) const {
-    return refScreen_ != boost::none;
+    return refScreen_ != std::nullopt;
+  }
+  bool AudioProgramme::has(
+      detail::ParameterTraits<AuthoringInformation>::tag) const {
+    return authoringInformation_ != std::nullopt;
   }
 
   // ---- isDefault ---- //
   bool AudioProgramme::isDefault(detail::ParameterTraits<Start>::tag) const {
-    return start_ == boost::none;
+    return start_ == std::nullopt;
   }
 
   // ---- Setter ---- //
@@ -101,24 +109,42 @@ namespace adm {
   void AudioProgramme::set(AudioProgrammeReferenceScreen refScreen) {
     refScreen_ = refScreen;
   }
+  void AudioProgramme::set(AuthoringInformation authoringInformation) {
+    authoringInformation.setParent(parent_);
+    authoringInformation_ = std::move(authoringInformation);
+  }
+  void AudioProgramme::set(LoudnessMetadatas loudnessMetadatas) {
+    for (auto& loudnessMetadata : loudnessMetadatas) {
+      loudnessMetadata.setParent(parent_);
+    }
+    detail::AudioProgrammeBase::set(std::move(loudnessMetadatas));
+  }
+  bool AudioProgramme::add(LoudnessMetadata loudnessMetadata) {
+    loudnessMetadata.setParent(parent_);
+    return detail::AudioProgrammeBase::add(std::move(loudnessMetadata));
+  }
 
   // ---- Unsetter ---- //
   void AudioProgramme::unset(
       detail::ParameterTraits<AudioProgrammeLanguage>::tag) {
-    language_ = boost::none;
+    language_ = std::nullopt;
   }
   void AudioProgramme::unset(detail::ParameterTraits<Start>::tag) {
-    start_ = boost::none;
+    start_ = std::nullopt;
   }
   void AudioProgramme::unset(detail::ParameterTraits<End>::tag) {
-    end_ = boost::none;
+    end_ = std::nullopt;
   }
   void AudioProgramme::unset(detail::ParameterTraits<MaxDuckingDepth>::tag) {
-    maxDuckingDepth_ = boost::none;
+    maxDuckingDepth_ = std::nullopt;
   }
   void AudioProgramme::unset(
       detail::ParameterTraits<AudioProgrammeReferenceScreen>::tag) {
-    refScreen_ = boost::none;
+    refScreen_ = std::nullopt;
+  }
+  void AudioProgramme::unset(
+      detail::ParameterTraits<AuthoringInformation>::tag) {
+    authoringInformation_ = std::nullopt;
   }
 
   // ---- References ---- //
@@ -183,6 +209,26 @@ namespace adm {
   void AudioProgramme::setParent(std::weak_ptr<Document> document) {
     parent_ = std::move(document);
   }
+  void AudioProgramme::setAuthoringInformationParent(
+      std::weak_ptr<Document> document) {
+    if (!has<AuthoringInformation>()) {
+      return;
+    }
+    auto authoringInformation = get<AuthoringInformation>();
+    authoringInformation.setParent(document);
+    set(std::move(authoringInformation));
+  }
+  void AudioProgramme::setLoudnessMetadataParent(
+      std::weak_ptr<Document> document) {
+    if (!has<LoudnessMetadatas>()) {
+      return;
+    }
+    auto loudnessMetadatas = get<LoudnessMetadatas>();
+    for (auto& loudnessMetadata : loudnessMetadatas) {
+      loudnessMetadata.setParent(document);
+    }
+    detail::AudioProgrammeBase::set(std::move(loudnessMetadatas));
+  }
   const std::weak_ptr<Document>& AudioProgramme::getParent() const {
     return parent_;
   };
@@ -191,6 +237,9 @@ namespace adm {
     auto audioProgrammeCopy =
         std::shared_ptr<AudioProgramme>(new AudioProgramme(*this));
     audioProgrammeCopy->setParent(std::weak_ptr<Document>());
+    audioProgrammeCopy->setAuthoringInformationParent(
+        std::weak_ptr<Document>());
+    audioProgrammeCopy->setLoudnessMetadataParent(std::weak_ptr<Document>());
     audioProgrammeCopy->disconnectReferences();
     return audioProgrammeCopy;
   }

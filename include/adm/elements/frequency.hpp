@@ -1,7 +1,7 @@
 /// @file frequency.hpp
 #pragma once
 
-#include <boost/optional.hpp>
+#include <optional>
 #include "adm/detail/named_type.hpp"
 #include "adm/detail/named_option_helper.hpp"
 #include "adm/export.h"
@@ -100,7 +100,7 @@ namespace adm {
     /**
      * @brief Print overview to ostream
      */
-    ADM_EXPORT void print(std::ostream &os) const;
+    ADM_EXPORT void print(std::ostream& os) const;
 
    private:
     ADM_EXPORT HighPass get(detail::ParameterTraits<HighPass>::tag) const;
@@ -117,18 +117,18 @@ namespace adm {
     ADM_EXPORT void unset(detail::ParameterTraits<HighPass>::tag);
     ADM_EXPORT void unset(detail::ParameterTraits<LowPass>::tag);
 
-    boost::optional<HighPass> highPassFrequency_;
-    boost::optional<LowPass> lowPassFrequency_;
+    std::optional<HighPass> highPassFrequency_;
+    std::optional<LowPass> lowPassFrequency_;
   };
 
   // ---- Free functions ---- //
 
   /// @brief Helper function to check if Frequency is a low pass filter
-  ADM_EXPORT bool isLowPass(const Frequency &frequency);
+  ADM_EXPORT bool isLowPass(const Frequency& frequency);
   /// @brief Helper function to check if Frequency is a high pass filter
-  ADM_EXPORT bool isHighPass(const Frequency &frequency);
+  ADM_EXPORT bool isHighPass(const Frequency& frequency);
   /// @brief Helper function to check if Frequency is a band pass filter
-  ADM_EXPORT bool isBandPass(const Frequency &frequency);
+  ADM_EXPORT bool isBandPass(const Frequency& frequency);
 
   // ---- Implementation ---- //
 

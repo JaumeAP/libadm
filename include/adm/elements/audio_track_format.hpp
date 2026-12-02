@@ -8,7 +8,7 @@
 #include "adm/detail/named_option_helper.hpp"
 #include "adm/detail/named_type.hpp"
 #include "adm/export.h"
-#include <boost/optional.hpp>
+#include <optional>
 #include <memory>
 
 namespace adm {
@@ -174,18 +174,18 @@ namespace adm {
     /**
      * @brief Print overview to ostream
      */
-    ADM_EXPORT void print(std::ostream &os) const;
+    ADM_EXPORT void print(std::ostream& os) const;
 
     /// Get adm::Document this element belongs to
-    ADM_EXPORT const std::weak_ptr<Document> &getParent() const;
+    ADM_EXPORT const std::weak_ptr<Document>& getParent() const;
 
    private:
     friend class AudioTrackFormatAttorney;
 
     ADM_EXPORT AudioTrackFormat(AudioTrackFormatName name,
                                 FormatDescriptor channelType);
-    ADM_EXPORT AudioTrackFormat(const AudioTrackFormat &) = default;
-    ADM_EXPORT AudioTrackFormat(AudioTrackFormat &&) = default;
+    ADM_EXPORT AudioTrackFormat(const AudioTrackFormat&) = default;
+    ADM_EXPORT AudioTrackFormat(AudioTrackFormat&&) = default;
 
     ADM_EXPORT AudioTrackFormatId
         get(detail::ParameterTraits<AudioTrackFormatId>::tag) const;

@@ -1,7 +1,7 @@
 /// @file audio_pack_format.hpp
 #pragma once
 
-#include <boost/optional.hpp>
+#include <optional>
 #include <memory>
 #include "adm/elements/audio_channel_format.hpp"
 #include "adm/elements/audio_pack_format_id.hpp"
@@ -174,18 +174,18 @@ namespace adm {
     /**
      * @brief Print overview to ostream
      */
-    ADM_EXPORT void print(std::ostream &os) const;
+    ADM_EXPORT void print(std::ostream& os) const;
 
     /// Get adm::Document this element belongs to
-    ADM_EXPORT const std::weak_ptr<Document> &getParent() const;
+    ADM_EXPORT const std::weak_ptr<Document>& getParent() const;
 
    protected:
     friend class AudioPackFormatAttorney;
 
     ADM_EXPORT AudioPackFormat(AudioPackFormatName name,
                                TypeDescriptor channelType);
-    ADM_EXPORT AudioPackFormat(const AudioPackFormat &) = default;
-    ADM_EXPORT AudioPackFormat(AudioPackFormat &&) = default;
+    ADM_EXPORT AudioPackFormat(const AudioPackFormat&) = default;
+    ADM_EXPORT AudioPackFormat(AudioPackFormat&&) = default;
 
     ADM_EXPORT AudioPackFormatId
         get(detail::ParameterTraits<AudioPackFormatId>::tag) const;
@@ -239,8 +239,8 @@ namespace adm {
     AudioPackFormatName name_;
     AudioPackFormatId id_;
     TypeDescriptor typeDescriptor_;
-    boost::optional<Importance> importance_;
-    boost::optional<AbsoluteDistance> absoluteDistance_;
+    std::optional<Importance> importance_;
+    std::optional<AbsoluteDistance> absoluteDistance_;
     std::vector<std::shared_ptr<AudioChannelFormat>> audioChannelFormats_;
     std::vector<std::shared_ptr<AudioPackFormat>> audioPackFormats_;
   };
@@ -253,13 +253,12 @@ namespace adm {
       Parameters... optionalNamedArgs) {
     if (channelType == adm::TypeDefinition::HOA) {
       throw std::invalid_argument(
-          "For AudioPackFormat of type HOA use AudioPackFormatHoa::create() instead.");
+          "For AudioPackFormat of type HOA use AudioPackFormatHoa::create() "
+          "instead.");
     } else {
-
       std::shared_ptr<AudioPackFormat> pack(
           new AudioPackFormat(std::move(name), channelType));
-      detail::setNamedOptionHelper(
-          pack, std::move(optionalNamedArgs)...);
+      detail::setNamedOptionHelper(pack, std::move(optionalNamedArgs)...);
       return pack;
     }
   }

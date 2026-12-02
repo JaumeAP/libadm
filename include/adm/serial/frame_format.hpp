@@ -3,8 +3,8 @@
 
 #include <memory>
 #include <chrono>
-#include <boost/optional.hpp>
-#include <boost/variant.hpp>
+#include <optional>
+#include <variant>
 #include "adm/elements/time.hpp"
 #include "adm/serial/frame_format_id.hpp"
 #include "adm/serial/changed_ids.hpp"
@@ -111,10 +111,10 @@ namespace adm {
     template <typename... Parameters>
     FrameFormat(FrameFormatId id, Start start, Duration duration,
                 FrameType frameType, Parameters... optionalNamedArgs);
-    ADM_EXPORT FrameFormat(const FrameFormat &) = default;
-    ADM_EXPORT FrameFormat(FrameFormat &&) = default;
-    ADM_EXPORT FrameFormat &operator=(const FrameFormat &) = default;
-    ADM_EXPORT FrameFormat &operator=(FrameFormat &&) = default;
+    ADM_EXPORT FrameFormat(const FrameFormat&) = default;
+    ADM_EXPORT FrameFormat(FrameFormat&&) = default;
+    ADM_EXPORT FrameFormat& operator=(const FrameFormat&) = default;
+    ADM_EXPORT FrameFormat& operator=(FrameFormat&&) = default;
 
     /**
      * @brief ADM parameter getter template
@@ -162,7 +162,7 @@ namespace adm {
     /**
      * @brief Print overview to ostream
      */
-    void print(std::ostream &os) const;
+    void print(std::ostream& os) const;
 
    private:
     ADM_EXPORT FrameFormatId
