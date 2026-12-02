@@ -1,7 +1,7 @@
 /// @file audio_stream_format.hpp
 #pragma once
 
-#include <boost/optional.hpp>
+#include <optional>
 #include <memory>
 #include "adm/elements/audio_channel_format.hpp"
 #include "adm/elements/audio_pack_format.hpp"
@@ -250,18 +250,18 @@ namespace adm {
     /**
      * @brief Print overview to ostream
      */
-    ADM_EXPORT void print(std::ostream &os) const;
+    ADM_EXPORT void print(std::ostream& os) const;
 
     /// Get adm::Document this element belongs to
-    ADM_EXPORT const std::weak_ptr<Document> &getParent() const;
+    ADM_EXPORT const std::weak_ptr<Document>& getParent() const;
 
    private:
     friend class AudioStreamFormatAttorney;
 
     ADM_EXPORT AudioStreamFormat(AudioStreamFormatName name,
                                  FormatDescriptor format);
-    ADM_EXPORT AudioStreamFormat(const AudioStreamFormat &) = default;
-    ADM_EXPORT AudioStreamFormat(AudioStreamFormat &&) = default;
+    ADM_EXPORT AudioStreamFormat(const AudioStreamFormat&) = default;
+    ADM_EXPORT AudioStreamFormat(AudioStreamFormat&&) = default;
 
     ADM_EXPORT AudioStreamFormatId
         get(detail::ParameterTraits<AudioStreamFormatId>::tag) const;

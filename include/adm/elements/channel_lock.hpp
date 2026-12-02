@@ -1,7 +1,7 @@
 /// @file channel_lock.hpp
 #pragma once
 
-#include <boost/optional.hpp>
+#include <optional>
 #include "adm/detail/named_type.hpp"
 
 #include "adm/detail/named_option_helper.hpp"
@@ -87,7 +87,7 @@ namespace adm {
     /**
      * @brief Print overview to ostream
      */
-    ADM_EXPORT void print(std::ostream &os) const;
+    ADM_EXPORT void print(std::ostream& os) const;
 
    private:
     ADM_EXPORT ChannelLockFlag
@@ -107,8 +107,8 @@ namespace adm {
     ADM_EXPORT void unset(detail::ParameterTraits<ChannelLockFlag>::tag);
     ADM_EXPORT void unset(detail::ParameterTraits<MaxDistance>::tag);
 
-    boost::optional<ChannelLockFlag> channelLockFlag_;
-    boost::optional<MaxDistance> maxDistance_;
+    std::optional<ChannelLockFlag> channelLockFlag_;
+    std::optional<MaxDistance> maxDistance_;
 
     static const ChannelLockFlag channelLockFlagDefault_;
   };
@@ -117,13 +117,13 @@ namespace adm {
 
   /// @brief Helper function to check if the ::ChannelLockFlag of a
   /// ChannelLock is true
-  ADM_EXPORT bool isEnabled(ChannelLock &channelLock);
+  ADM_EXPORT bool isEnabled(ChannelLock& channelLock);
   /// @brief Helper function to set the ::ChannelLockFlag of a ChannelLock
   /// to true
-  ADM_EXPORT void enable(ChannelLock &channelLock);
+  ADM_EXPORT void enable(ChannelLock& channelLock);
   /// @brief Helper function to set the ::ChannelLockFlag of a ChannelLock
   /// to false
-  ADM_EXPORT void disable(ChannelLock &channelLock);
+  ADM_EXPORT void disable(ChannelLock& channelLock);
 
   // ---- Implementation ---- //
 

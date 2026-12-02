@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cassert>
 #include <algorithm>
 #include <string>
 #include <sstream>
@@ -30,13 +31,13 @@ namespace adm {
     // but also don't want to put them in an implementation file
     namespace id {
 
-      constexpr std::size_t strlen_constexpr(char const *start) {
-        const char *end = start;
+      constexpr std::size_t strlen_constexpr(char const* start) {
+        const char* end = start;
         while (*end != '\0') ++end;
         return end - start;
       }
 
-      constexpr std::size_t find_first(char const *format, char identifier) {
+      constexpr std::size_t find_first(char const* format, char identifier) {
         std::size_t i = 0;
         while (i != strlen_constexpr(format)) {
           if (format[i] == identifier) break;
@@ -44,27 +45,27 @@ namespace adm {
         }
         return i;
       }
-      constexpr std::size_t find_last(char const *format, char identifier) {
+      constexpr std::size_t find_last(char const* format, char identifier) {
         std::size_t i = strlen_constexpr(format);
         while (i != 0) {
           if (format[--i] == identifier) break;
         }
         return i;
       }
-      constexpr std::size_t prefix_length(char const *format) {
+      constexpr std::size_t prefix_length(char const* format) {
         return find_first(format, '_') + 1u;
       }
 
-      constexpr std::size_t underscore_position(char const *format) {
+      constexpr std::size_t underscore_position(char const* format) {
         return find_first(format + prefix_length(format), '_') +
                prefix_length(format);
       }
 
-      constexpr bool has_underscore(char const *format) {
+      constexpr bool has_underscore(char const* format) {
         return underscore_position(format) != strlen_constexpr(format);
       }
 
-      inline bool id_starts_with(std::string const &id, const char *format,
+      inline bool id_starts_with(std::string const& id, const char* format,
                                  std::size_t prefix_length) {
         return prefix_length <= id.size() &&
                std::equal(format, format + prefix_length, id.begin(),
@@ -74,7 +75,7 @@ namespace adm {
       ////////// Parsing
 
       /// parse a hex value case-insensitively starting at start for len chars
-      inline unsigned parse_hex(std::string const &id, size_t start,
+      inline unsigned parse_hex(std::string const& id, size_t start,
                                 size_t len) {
         assert(start + len <= id.size());
 
@@ -105,7 +106,7 @@ namespace adm {
     class IDParser {
      public:
       /// construct given non-owning reference to the ID string to parse
-      explicit IDParser(std::string const &id) : id{id} {}
+      explicit IDParser(std::string const& id) : id{id} {}
 
       void validate() {
         check_prefix();
@@ -167,7 +168,7 @@ namespace adm {
       unsigned parse_hex(size_t start, size_t len) {
         try {
           return id::parse_hex(id, start, len);
-        } catch (IdParseException const &e) {
+        } catch (IdParseException const& e) {
           std::ostringstream errorString;
           errorString << "invalid " << TraitsT::name
                       << " (expected hex char at char" << e.index
@@ -194,13 +195,13 @@ namespace adm {
         return ReturnT{parseSection<indexes>()...};
       }
 
-      std::string const &id;
+      std::string const& id;
     };
 
     ////////// Formatting
 
     /// write a hex value into an existing string
-    inline void formatHex(std::string &id, size_t start, size_t len,
+    inline void formatHex(std::string& id, size_t start, size_t len,
                           unsigned value) {
       assert(start + len <= id.size());
       for (int i = static_cast<int>(start + len) - 1;
@@ -219,7 +220,7 @@ namespace adm {
 
     namespace id {
       template <typename TagT, std::size_t index, typename IdT>
-      void formatSection(IdT const &id, std::string &output) {
+      void formatSection(IdT const& id, std::string& output) {
         using TraitsT = IdTraits<TagT>;
         using SectionT = IdSection<TagT, index>;
         constexpr auto first{find_first(TraitsT::format, SectionT::identifier)};
@@ -231,12 +232,12 @@ namespace adm {
       }
 
       template <typename TagT, typename IdT>
-      void formatSections(IdT const &, std::string const &,
+      void formatSections(IdT const&, std::string const&,
                           std::index_sequence<>) {}
 
       template <typename TagT, typename IdT, std::size_t HeadIndex,
                 std::size_t... Tail>
-      void formatSections(IdT const &id, std::string &output,
+      void formatSections(IdT const& id, std::string& output,
                           std::index_sequence<HeadIndex, Tail...>) {
         formatSections<TagT>(id, output, std::index_sequence<Tail...>());
         formatSection<TagT, HeadIndex>(id, output);
@@ -244,7 +245,7 @@ namespace adm {
     }  // namespace id
 
     template <typename TagT, typename IdT>
-    std::string formatId(IdT const &id) {
+    std::string formatId(IdT const& id) {
       using TraitsT = IdTraits<TagT>;
       std::string s{TraitsT::format};
       id::formatSections<TagT>(id, s,
@@ -253,7 +254,7 @@ namespace adm {
     }
 
     template <typename IdT>
-    std::string formatId(IdT const &id) {
+    std::string formatId(IdT const& id) {
       return formatId<IdT, IdT>(id);
     }
 

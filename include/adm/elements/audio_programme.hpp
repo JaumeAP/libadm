@@ -1,7 +1,7 @@
 /// @file audio_programme.hpp
 #pragma once
 
-#include <boost/optional.hpp>
+#include <optional>
 #include <memory>
 #include <vector>
 #include "adm/elements/label.hpp"
@@ -215,17 +215,17 @@ namespace adm {
     /**
      * @brief Print overview to ostream
      */
-    ADM_EXPORT void print(std::ostream &os) const;
+    ADM_EXPORT void print(std::ostream& os) const;
 
     /// Get adm::Document this element belongs to
-    ADM_EXPORT const std::weak_ptr<Document> &getParent() const;
+    ADM_EXPORT const std::weak_ptr<Document>& getParent() const;
 
    private:
     friend class AudioProgrammeAttorney;
 
     ADM_EXPORT explicit AudioProgramme(AudioProgrammeName name);
-    ADM_EXPORT AudioProgramme(const AudioProgramme &) = default;
-    ADM_EXPORT AudioProgramme(AudioProgramme &&) = default;
+    ADM_EXPORT AudioProgramme(const AudioProgramme&) = default;
+    ADM_EXPORT AudioProgramme(AudioProgramme&&) = default;
 
     using detail::AudioProgrammeBase::get;
     using detail::AudioProgrammeBase::has;
@@ -292,13 +292,13 @@ namespace adm {
     std::weak_ptr<Document> parent_;
     AudioProgrammeId id_;
     AudioProgrammeName name_;
-    boost::optional<AudioProgrammeLanguage> language_;
-    boost::optional<Start> start_;
-    boost::optional<End> end_;
+    std::optional<AudioProgrammeLanguage> language_;
+    std::optional<Start> start_;
+    std::optional<End> end_;
     std::vector<std::shared_ptr<AudioContent>> audioContents_;
-    boost::optional<MaxDuckingDepth> maxDuckingDepth_;
-    boost::optional<AudioProgrammeReferenceScreen> refScreen_;
-    boost::optional<AuthoringInformation> authoringInformation_;
+    std::optional<MaxDuckingDepth> maxDuckingDepth_;
+    std::optional<AudioProgrammeReferenceScreen> refScreen_;
+    std::optional<AuthoringInformation> authoringInformation_;
   };
   ///@}
 

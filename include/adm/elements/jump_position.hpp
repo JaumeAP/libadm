@@ -1,7 +1,7 @@
 /// @file jump_position.hpp
 #pragma once
 
-#include <boost/optional.hpp>
+#include <optional>
 #include <chrono>
 #include "adm/detail/named_option_helper.hpp"
 #include "adm/detail/named_type.hpp"
@@ -83,7 +83,7 @@ namespace adm {
     /**
      * @brief Print overview to ostream
      */
-    ADM_EXPORT void print(std::ostream &os) const;
+    ADM_EXPORT void print(std::ostream& os) const;
 
    private:
     ADM_EXPORT JumpPositionFlag
@@ -107,8 +107,8 @@ namespace adm {
     ADM_EXPORT void unset(detail::ParameterTraits<JumpPositionFlag>::tag);
     ADM_EXPORT void unset(detail::ParameterTraits<InterpolationLength>::tag);
 
-    boost::optional<JumpPositionFlag> jumpPositionFlag_;
-    boost::optional<InterpolationLength> interpolationLength_;
+    std::optional<JumpPositionFlag> jumpPositionFlag_;
+    std::optional<InterpolationLength> interpolationLength_;
 
     static const JumpPositionFlag jumpPositionFlagDefault_;
     static const InterpolationLength interpolationLengthDefault_;
@@ -118,17 +118,17 @@ namespace adm {
 
   /// @brief Helper function to check if the ::JumpPositionFlag of a
   /// JumpPosition is true
-  ADM_EXPORT bool isEnabled(JumpPosition &jumpPosition);
+  ADM_EXPORT bool isEnabled(JumpPosition& jumpPosition);
   /// @brief Helper function to set the ::JumpPositionFlag of a JumpPosition
   /// to true
-  ADM_EXPORT void enable(JumpPosition &jumpPosition);
+  ADM_EXPORT void enable(JumpPosition& jumpPosition);
   /// @brief Helper function to set the ::JumpPositionFlag of a JumpPosition
   /// to false
-  ADM_EXPORT void disable(JumpPosition &jumpPosition);
+  ADM_EXPORT void disable(JumpPosition& jumpPosition);
 
   /// @brief Parse interpolationLength
   ADM_EXPORT InterpolationLength
-  parseInterpolationLength(const std::string &length);
+  parseInterpolationLength(const std::string& length);
   /// @brief Format interpolationLength
   ADM_EXPORT std::string formatInterpolationLength(
       const InterpolationLength length);

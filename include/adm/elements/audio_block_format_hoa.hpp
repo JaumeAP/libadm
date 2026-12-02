@@ -1,7 +1,7 @@
 /// @file audio_block_format_hoa.hpp
 #pragma once
 
-#include <boost/optional.hpp>
+#include <optional>
 #include "adm/elements/time.hpp"
 #include "adm/elements/common_parameters.hpp"
 #include "adm/elements_fwd.hpp"
@@ -30,25 +30,19 @@ namespace adm {
   using Equation = detail::NamedType<std::string, EquationTag>;
 
   namespace detail {
+    extern template class ADM_EXPORT_TEMPLATE_METHODS OptionalParameter<Order>;
+    extern template class ADM_EXPORT_TEMPLATE_METHODS OptionalParameter<Degree>;
     extern template class ADM_EXPORT_TEMPLATE_METHODS
-      OptionalParameter<Order>;
-    extern template class ADM_EXPORT_TEMPLATE_METHODS
-      OptionalParameter<Degree>;
-    extern template class ADM_EXPORT_TEMPLATE_METHODS
-      OptionalParameter<Equation>;
+        OptionalParameter<Equation>;
 
-    using AudioBlockFormatHoaBase =
-        HasParameters<RequiredParameter<AudioBlockFormatId>,
-                      DefaultParameter<Rtime>, OptionalParameter<Duration>, OptionalParameter<InitializeBlock>,
+    using AudioBlockFormatHoaBase = HasParameters<
+        RequiredParameter<AudioBlockFormatId>, DefaultParameter<Rtime>,
+        OptionalParameter<Duration>, OptionalParameter<InitializeBlock>,
         OptionalParameter<Order>, OptionalParameter<Degree>,
-                      DefaultParameter<Normalization>,
-                      DefaultParameter<NfcRefDist>,
-                      DefaultParameter<Gain>,
-                      DefaultParameter<Importance>,
-                      DefaultParameter<HeadLocked>,
-                      DefaultParameter<HeadphoneVirtualise>,
-                      DefaultParameter<ScreenRef>,
-                      OptionalParameter<Equation>>;
+        DefaultParameter<Normalization>, DefaultParameter<NfcRefDist>,
+        DefaultParameter<Gain>, DefaultParameter<Importance>,
+        DefaultParameter<HeadLocked>, DefaultParameter<HeadphoneVirtualise>,
+        DefaultParameter<ScreenRef>, OptionalParameter<Equation>>;
   }  // namespace detail
 
   /**
@@ -174,8 +168,7 @@ namespace adm {
                                            Parameters... optionalNamedArgs) {
     set(order);
     set(degree);
-    detail::setNamedOptionHelper(
-        this, std::move(optionalNamedArgs)...);
+    detail::setNamedOptionHelper(this, std::move(optionalNamedArgs)...);
   }
 
   template <typename Parameter>

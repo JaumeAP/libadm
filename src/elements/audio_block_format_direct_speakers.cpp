@@ -14,11 +14,11 @@ namespace adm {
   }
   Rtime AudioBlockFormatDirectSpeakers::get(
       detail::ParameterTraits<Rtime>::tag) const {
-    return boost::get_optional_value_or(rtime_, rtimeDefault);
+    return rtime_.value_or(rtimeDefault);
   }
   Duration AudioBlockFormatDirectSpeakers::get(
       detail::ParameterTraits<Duration>::tag) const {
-    return duration_.get();
+    return duration_.value();
   }
   SpeakerLabels AudioBlockFormatDirectSpeakers::get(
       detail::ParameterTraits<SpeakerLabels>::tag) const {
@@ -26,8 +26,8 @@ namespace adm {
   }
   Cartesian AudioBlockFormatDirectSpeakers::get(
       detail::ParameterTraits<Cartesian>::tag) const {
-    if (cartesian_ != boost::none) {
-      return cartesian_.get();
+    if (cartesian_ != std::nullopt) {
+      return cartesian_.value();
     } else {
       if (has<SphericalSpeakerPosition>()) {
         return Cartesian(false);
@@ -38,11 +38,11 @@ namespace adm {
   }
   CartesianSpeakerPosition AudioBlockFormatDirectSpeakers::get(
       detail::ParameterTraits<CartesianSpeakerPosition>::tag) const {
-    return boost::get<CartesianSpeakerPosition>(speakerPosition_);
+    return std::get<CartesianSpeakerPosition>(speakerPosition_);
   }
   SphericalSpeakerPosition AudioBlockFormatDirectSpeakers::get(
       detail::ParameterTraits<SphericalSpeakerPosition>::tag) const {
-    return boost::get<SphericalSpeakerPosition>(speakerPosition_);
+    return std::get<SphericalSpeakerPosition>(speakerPosition_);
   }
 
   // ---- Has ---- //
@@ -56,7 +56,7 @@ namespace adm {
   }
   bool AudioBlockFormatDirectSpeakers::has(
       detail::ParameterTraits<Duration>::tag) const {
-    return duration_ != boost::none;
+    return duration_ != std::nullopt;
   }
   bool AudioBlockFormatDirectSpeakers::has(
       detail::ParameterTraits<SpeakerLabels>::tag) const {
@@ -68,21 +68,21 @@ namespace adm {
   }
   bool AudioBlockFormatDirectSpeakers::has(
       detail::ParameterTraits<CartesianSpeakerPosition>::tag) const {
-    return (boost::get<CartesianSpeakerPosition>(&speakerPosition_));
+    return (std::get_if<CartesianSpeakerPosition>(&speakerPosition_));
   }
   bool AudioBlockFormatDirectSpeakers::has(
       detail::ParameterTraits<SphericalSpeakerPosition>::tag) const {
-    return (boost::get<SphericalSpeakerPosition>(&speakerPosition_));
+    return (std::get_if<SphericalSpeakerPosition>(&speakerPosition_));
   }
 
   // ---- isDefault ---- //
   bool AudioBlockFormatDirectSpeakers::isDefault(
       detail::ParameterTraits<Rtime>::tag) const {
-    return duration_ == boost::none;
+    return duration_ == std::nullopt;
   }
   bool AudioBlockFormatDirectSpeakers::isDefault(
       detail::ParameterTraits<Cartesian>::tag) const {
-    return cartesian_ == boost::none;
+    return cartesian_ == std::nullopt;
   }
 
   // ---- Setter ---- //
@@ -112,26 +112,26 @@ namespace adm {
   void AudioBlockFormatDirectSpeakers::set(
       SphericalSpeakerPosition speakerPosition) {
     speakerPosition_ = speakerPosition;
-    if (cartesian_ != boost::none) {
+    if (cartesian_ != std::nullopt) {
       cartesian_ = Cartesian(false);
     }
   }
   void AudioBlockFormatDirectSpeakers::set(SpeakerPosition speakerPosition) {
-    if (speakerPosition.which() == 0) {
-      set(boost::get<SphericalSpeakerPosition>(speakerPosition));
-    } else if (speakerPosition.which() == 1) {
-      set(boost::get<CartesianSpeakerPosition>(speakerPosition));
+    if (speakerPosition.index() == 0) {
+      set(std::get<SphericalSpeakerPosition>(speakerPosition));
+    } else if (speakerPosition.index() == 1) {
+      set(std::get<CartesianSpeakerPosition>(speakerPosition));
     }
   }
 
   // ---- Unsetter ---- //
   void AudioBlockFormatDirectSpeakers::unset(
       detail::ParameterTraits<Rtime>::tag) {
-    rtime_ = boost::none;
+    rtime_ = std::nullopt;
   }
   void AudioBlockFormatDirectSpeakers::unset(
       detail::ParameterTraits<Duration>::tag) {
-    duration_ = boost::none;
+    duration_ = std::nullopt;
   }
   void AudioBlockFormatDirectSpeakers::unset(
       detail::ParameterTraits<SpeakerLabels>::tag) {
@@ -139,7 +139,7 @@ namespace adm {
   }
   void AudioBlockFormatDirectSpeakers::unset(
       detail::ParameterTraits<Cartesian>::tag) {
-    cartesian_ = boost::none;
+    cartesian_ = std::nullopt;
     if (!has<SphericalSpeakerPosition>()) {
       set(SphericalSpeakerPosition{});
     }
@@ -159,7 +159,7 @@ namespace adm {
 
   // ---- Remove ---- //
   void AudioBlockFormatDirectSpeakers::remove(
-      const SpeakerLabel &speakerLabel) {
+      const SpeakerLabel& speakerLabel) {
     auto it =
         std::find(speakerLabels_.begin(), speakerLabels_.end(), speakerLabel);
     if (it != speakerLabels_.end()) {

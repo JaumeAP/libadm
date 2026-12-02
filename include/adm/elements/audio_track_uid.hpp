@@ -1,7 +1,7 @@
 /// @file audio_track_uid.hpp
 #pragma once
 
-#include <boost/optional.hpp>
+#include <optional>
 #include <memory>
 #include "adm/elements/audio_pack_format.hpp"
 #include "adm/elements/audio_track_format.hpp"
@@ -59,7 +59,7 @@ namespace adm {
     /// this will get an existing silent track from the document, or create a
     /// new one of none exists
     ADM_EXPORT static std::shared_ptr<AudioTrackUid> getSilent(
-        std::shared_ptr<Document> &document);
+        std::shared_ptr<Document>& document);
 
     /// get a silent AudioTrackUid which can be referenced from AudioObjects
     ///
@@ -175,17 +175,17 @@ namespace adm {
     /**
      * @brief Print overview to ostream
      */
-    ADM_EXPORT void print(std::ostream &os) const;
+    ADM_EXPORT void print(std::ostream& os) const;
 
     /// Get adm::Document this element belongs to
-    ADM_EXPORT const std::weak_ptr<Document> &getParent() const;
+    ADM_EXPORT const std::weak_ptr<Document>& getParent() const;
 
    private:
     friend class AudioTrackUidAttorney;
 
     ADM_EXPORT AudioTrackUid();
-    ADM_EXPORT AudioTrackUid(const AudioTrackUid &) = default;
-    ADM_EXPORT AudioTrackUid(AudioTrackUid &&) = default;
+    ADM_EXPORT AudioTrackUid(const AudioTrackUid&) = default;
+    ADM_EXPORT AudioTrackUid(AudioTrackUid&&) = default;
 
     ADM_EXPORT AudioTrackUidId
         get(detail::ParameterTraits<AudioTrackUidId>::tag) const;
@@ -230,8 +230,8 @@ namespace adm {
 
     std::weak_ptr<Document> parent_;
     AudioTrackUidId id_;
-    boost::optional<BitDepth> bitDepth_;
-    boost::optional<SampleRate> sampleRate_;
+    std::optional<BitDepth> bitDepth_;
+    std::optional<SampleRate> sampleRate_;
 
     std::shared_ptr<AudioTrackFormat> audioTrackFormat_;
     std::shared_ptr<AudioChannelFormat> audioChannelFormat_;

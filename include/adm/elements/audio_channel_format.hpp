@@ -2,8 +2,8 @@
 #pragma once
 
 #include <algorithm>
-#include <boost/optional.hpp>
-#include <boost/variant.hpp>
+#include <optional>
+#include <variant>
 #include <memory>
 #include <vector>
 #include "adm/elements/audio_block_format_binaural.hpp"
@@ -31,7 +31,7 @@ namespace adm {
    * @headerfile audio_channel_format.hpp <adm/elements/channel_format.hpp>
    */
   template <typename AudioBlockFormat>
-  using BlockFormatsConstRange = boost::iterator_range<
+  using BlockFormatsConstRange = adm::detail::iterator_range<
       typename std::vector<AudioBlockFormat>::const_iterator>;
 
   /**
@@ -40,8 +40,8 @@ namespace adm {
    * @headerfile audio_channel_format.hpp <adm/elements/channel_format.hpp>
    */
   template <typename AudioBlockFormat>
-  using BlockFormatsRange =
-      boost::iterator_range<typename std::vector<AudioBlockFormat>::iterator>;
+  using BlockFormatsRange = adm::detail::iterator_range<
+      typename std::vector<AudioBlockFormat>::iterator>;
 
   /// @brief Tag for NamedType ::AudioChannelFormatName
   struct AudioChannelFormatNameTag {};
@@ -193,18 +193,18 @@ namespace adm {
     /**
      * @brief Print overview to ostream
      */
-    ADM_EXPORT void print(std::ostream &os) const;
+    ADM_EXPORT void print(std::ostream& os) const;
 
     /// Get adm::Document this element belongs to
-    ADM_EXPORT const std::weak_ptr<Document> &getParent() const;
+    ADM_EXPORT const std::weak_ptr<Document>& getParent() const;
 
    private:
     friend class AudioChannelFormatAttorney;
 
     ADM_EXPORT AudioChannelFormat(AudioChannelFormatName name,
                                   TypeDescriptor channelType);
-    ADM_EXPORT AudioChannelFormat(const AudioChannelFormat &) = default;
-    ADM_EXPORT AudioChannelFormat(AudioChannelFormat &&) = default;
+    ADM_EXPORT AudioChannelFormat(const AudioChannelFormat&) = default;
+    ADM_EXPORT AudioChannelFormat(AudioChannelFormat&&) = default;
 
     ADM_EXPORT AudioChannelFormatId
         get(detail::ParameterTraits<AudioChannelFormatId>::tag) const;
@@ -231,21 +231,22 @@ namespace adm {
     // ----- AudioBlockFormats ----- //
     ADM_EXPORT bool add(
         detail::ParameterTraits<AudioBlockFormatDirectSpeakers>::tag,
-        const AudioBlockFormatDirectSpeakers &blockFormat);
+        const AudioBlockFormatDirectSpeakers& blockFormat);
     ADM_EXPORT bool add(detail::ParameterTraits<AudioBlockFormatMatrix>::tag,
-                        const AudioBlockFormatMatrix &blockFormat);
+                        const AudioBlockFormatMatrix& blockFormat);
     ADM_EXPORT bool add(detail::ParameterTraits<AudioBlockFormatObjects>::tag,
-                        const AudioBlockFormatObjects &blockFormat);
+                        const AudioBlockFormatObjects& blockFormat);
     ADM_EXPORT bool add(detail::ParameterTraits<AudioBlockFormatHoa>::tag,
-                        const AudioBlockFormatHoa &blockFormat);
+                        const AudioBlockFormatHoa& blockFormat);
     ADM_EXPORT bool add(detail::ParameterTraits<AudioBlockFormatBinaural>::tag,
-                        const AudioBlockFormatBinaural &blockFormat);
+                        const AudioBlockFormatBinaural& blockFormat);
 
     template <typename BlockFormat>
-    void assignId(BlockFormat &blockFormat, BlockFormat *previousBlock = nullptr);
+    void assignId(BlockFormat& blockFormat,
+                  BlockFormat* previousBlock = nullptr);
 
     template <typename BlockFormat>
-    bool idUsed(const AudioBlockFormatId &id);
+    bool idUsed(const AudioBlockFormatId& id);
 
     template <typename BlockFormatProxy>
     void assignNewIdValue();
@@ -289,7 +290,7 @@ namespace adm {
     AudioChannelFormatName name_;
     TypeDescriptor typeDescriptor_;
     AudioChannelFormatId id_;
-    boost::optional<Frequency> frequency_;
+    std::optional<Frequency> frequency_;
 
     std::vector<AudioBlockFormatDirectSpeakers>
         audioBlockFormatsDirectSpeakers_;
@@ -307,8 +308,7 @@ namespace adm {
       Parameters... optionalNamedArgs) {
     std::shared_ptr<AudioChannelFormat> channel(
         new AudioChannelFormat(std::move(name), channelType));
-    detail::setNamedOptionHelper(
-        channel, std::move(optionalNamedArgs)...);
+    detail::setNamedOptionHelper(channel, std::move(optionalNamedArgs)...);
     return channel;
   }
 
@@ -351,7 +351,7 @@ namespace adm {
 
   template <typename BlockFormatProxy>
   void AudioChannelFormat::assignNewIdValue() {
-    for (auto &blockFormat : getElements<BlockFormatProxy>()) {
+    for (auto& blockFormat : getElements<BlockFormatProxy>()) {
       auto blockFormatId = blockFormat.template get<AudioBlockFormatId>();
       auto channelFormatIdValue = get<AudioChannelFormatId>()
                                       .template get<AudioChannelFormatIdValue>()
@@ -362,11 +362,11 @@ namespace adm {
   }
 
   template <typename BlockFormat>
-  bool AudioChannelFormat::idUsed(const AudioBlockFormatId &id) {
+  bool AudioChannelFormat::idUsed(const AudioBlockFormatId& id) {
     auto blockFormats = getElements<BlockFormat>();
     auto it = std::find_if(
         blockFormats.begin(), blockFormats.end(),
-        [&id](const BlockFormat &blockFormat) {
+        [&id](const BlockFormat& blockFormat) {
           return blockFormat.template get<AudioBlockFormatId>() == id;
         });
     if (it != blockFormats.end()) {
@@ -377,14 +377,16 @@ namespace adm {
   }
 
   namespace detail {
-    inline bool isValidCounterIncrement(AudioBlockFormatIdCounter const previous, AudioBlockFormatIdCounter const current) {
+    inline bool isValidCounterIncrement(
+        AudioBlockFormatIdCounter const previous,
+        AudioBlockFormatIdCounter const current) {
       return previous == 0u || current == previous.get() + 1u;
     }
-  }
-  
+  }  // namespace detail
+
   template <typename BlockFormat>
-  void AudioChannelFormat::assignId(BlockFormat &blockFormat,
-                                    BlockFormat *previousBlock) {
+  void AudioChannelFormat::assignId(BlockFormat& blockFormat,
+                                    BlockFormat* previousBlock) {
     auto thisId = blockFormat.template get<AudioBlockFormatId>();
 
     auto expectedTypeDescriptor = get<TypeDescriptor>();

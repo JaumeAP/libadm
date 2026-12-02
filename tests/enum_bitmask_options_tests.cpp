@@ -19,7 +19,7 @@ inline bool isSet(adm::TestOptions options, adm::TestOptions flag) {
   return static_cast<bool>(options & flag);
 }
 
-// stream operator required for boost unit test
+// stream operator required for Catch2 unit test
 std::ostream& operator<<(std::ostream& stream, adm::TestOptions opt) {
   stream << static_cast<std::underlying_type<adm::TestOptions>::type>(opt);
   return stream;

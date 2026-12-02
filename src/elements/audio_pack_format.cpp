@@ -26,11 +26,11 @@ namespace adm {
 
   Importance AudioPackFormat::get(
       detail::ParameterTraits<Importance>::tag) const {
-    return importance_.get();
+    return importance_.value();
   }
   AbsoluteDistance AudioPackFormat::get(
       detail::ParameterTraits<AbsoluteDistance>::tag) const {
-    return absoluteDistance_.get();
+    return absoluteDistance_.value();
   }
 
   // ---- Setter ---- //
@@ -53,7 +53,9 @@ namespace adm {
       throw std::runtime_error(errorString.str());
     }
   }
-  void AudioPackFormat::set(AudioPackFormatName name) { name_ = std::move(name); }
+  void AudioPackFormat::set(AudioPackFormatName name) {
+    name_ = std::move(name);
+  }
   void AudioPackFormat::set(Importance importance) { importance_ = importance; }
   void AudioPackFormat::set(AbsoluteDistance absoluteDistance) {
     absoluteDistance_ = absoluteDistance;
@@ -73,19 +75,19 @@ namespace adm {
     return true;
   }
   bool AudioPackFormat::has(detail::ParameterTraits<Importance>::tag) const {
-    return importance_ != boost::none;
+    return importance_ != std::nullopt;
   }
   bool AudioPackFormat::has(
       detail::ParameterTraits<AbsoluteDistance>::tag) const {
-    return absoluteDistance_ != boost::none;
+    return absoluteDistance_ != std::nullopt;
   }
 
   // ---- Unsetter ---- //
   void AudioPackFormat::unset(detail::ParameterTraits<Importance>::tag) {
-    importance_ = boost::none;
+    importance_ = std::nullopt;
   }
   void AudioPackFormat::unset(detail::ParameterTraits<AbsoluteDistance>::tag) {
-    absoluteDistance_ = boost::none;
+    absoluteDistance_ = std::nullopt;
   }
 
   // ---- References ---- //
@@ -194,7 +196,9 @@ namespace adm {
     parent_ = std::move(document);
   }
 
-  const std::weak_ptr<Document> &AudioPackFormat::getParent() const { return parent_; }
+  const std::weak_ptr<Document>& AudioPackFormat::getParent() const {
+    return parent_;
+  }
 
   std::shared_ptr<AudioPackFormat> AudioPackFormat::copy() const {
     auto audioPackFormatCopy =
@@ -206,8 +210,6 @@ namespace adm {
 
   AudioPackFormat::AudioPackFormat(AudioPackFormatName name,
                                    TypeDescriptor channelType)
-      : name_(std::move(name)), typeDescriptor_(channelType) {
-  }
-
+      : name_(std::move(name)), typeDescriptor_(channelType) {}
 
 }  // namespace adm

@@ -24,8 +24,7 @@ namespace adm {
 
     template <typename Element>
     void pruneTagGroupsReferencing(
-        Document& document,
-        std::shared_ptr<Element> const& removedElement) {
+        Document& document, std::shared_ptr<Element> const& removedElement) {
       if (!document.has<TagList>()) return;
       auto list = document.get<TagList>();
       auto groups = list.get<TagGroups>();
@@ -77,9 +76,8 @@ namespace adm {
     };
 
     template <typename T>
-    bool pruneLoudnessMetadataObjectRefs(
-      LoudnessMetadatas& data,
-      std::shared_ptr<T> removedElement) {
+    bool pruneLoudnessMetadataObjectRefs(LoudnessMetadatas& data,
+                                         std::shared_ptr<T> removedElement) {
       bool changed = false;
       for (auto& loudnessMetadata : data) {
         if (!loudnessMetadata.has<LoudnessRenderer>()) {
@@ -87,7 +85,8 @@ namespace adm {
         }
         auto renderer = loudnessMetadata.get<LoudnessRenderer>();
         std::vector<std::shared_ptr<T>> refsToRemove;
-        auto const removedId = removedElement->template get<typename T::id_type>();
+        auto const removedId =
+            removedElement->template get<typename T::id_type>();
         for (auto const& ref : renderer.template getReferences<T>()) {
           if (ref == removedElement ||
               ref->template get<typename T::id_type>() == removedId) {
@@ -106,8 +105,8 @@ namespace adm {
     }
 
     bool pruneLoudnessMetadataPackFormatRefs(
-      LoudnessMetadatas& data,
-      std::shared_ptr<AudioPackFormat> const& removedPackFormat) {
+        LoudnessMetadatas& data,
+        std::shared_ptr<AudioPackFormat> const& removedPackFormat) {
       bool changed = false;
       auto const removedId = removedPackFormat->get<AudioPackFormatId>();
       for (auto& loudnessMetadata : data) {
@@ -119,7 +118,8 @@ namespace adm {
           continue;
         }
         auto const& ref = renderer.get<RendererPackFormatIdRef>();
-        if (ref == removedPackFormat || ref->get<AudioPackFormatId>() == removedId) {
+        if (ref == removedPackFormat ||
+            ref->get<AudioPackFormatId>() == removedId) {
           renderer.unset<RendererPackFormatIdRef>();
           loudnessMetadata.set(std::move(renderer));
           changed = true;
@@ -128,24 +128,25 @@ namespace adm {
       return changed;
     }
 
-    template<typename Element>
+    template <typename Element>
     void pruneElementLoudnessPackRefs(
-      std::shared_ptr<Element> const& element,
-      std::shared_ptr<AudioPackFormat> const& removedElement) {
+        std::shared_ptr<Element> const& element,
+        std::shared_ptr<AudioPackFormat> const& removedElement) {
       if (!element->template has<LoudnessMetadatas>()) {
         return;
       }
       auto loudnessMetadatas = element->template get<LoudnessMetadatas>();
-      if (!pruneLoudnessMetadataPackFormatRefs(loudnessMetadatas, removedElement)) {
+      if (!pruneLoudnessMetadataPackFormatRefs(loudnessMetadatas,
+                                               removedElement)) {
         return;
       }
       element->set(std::move(loudnessMetadatas));
     }
 
-    template<typename Element, typename RemovedElement>
+    template <typename Element, typename RemovedElement>
     void pruneElementLoudnessObjectRefs(
-      std::shared_ptr<Element> const& element,
-      std::shared_ptr<RemovedElement> const& removedElement) {
+        std::shared_ptr<Element> const& element,
+        std::shared_ptr<RemovedElement> const& removedElement) {
       if (!element->template has<LoudnessMetadatas>()) {
         return;
       }
@@ -157,8 +158,7 @@ namespace adm {
     }
 
     bool pruneAuthoringInformationPackFormatIdRefs(
-        AuthoringInformation& info,
-        AudioPackFormatId const& removedId,
+        AuthoringInformation& info, AudioPackFormatId const& removedId,
         std::shared_ptr<AudioPackFormat> const& removedPackFormat) {
       bool changed = false;
 
@@ -166,11 +166,9 @@ namespace adm {
         auto renderers = info.get<Renderers>();
         bool renderersChanged = false;
         for (auto& renderer : renderers) {
-          auto const removedId =
-              removedPackFormat->get<AudioPackFormatId>();
+          auto const removedId = removedPackFormat->get<AudioPackFormatId>();
           std::vector<std::shared_ptr<AudioPackFormat>> refsToRemove;
-          for (auto const& ref :
-               renderer.getReferences<AudioPackFormat>()) {
+          for (auto const& ref : renderer.getReferences<AudioPackFormat>()) {
             if (ref == removedPackFormat ||
                 ref->get<AudioPackFormatId>() == removedId) {
               refsToRemove.push_back(ref);
@@ -193,13 +191,14 @@ namespace adm {
 
       if (info.has<ReferenceLayouts>()) {
         auto referenceLayouts = info.get<ReferenceLayouts>();
-        auto pruned = pruneIf(referenceLayouts, [&](ReferenceLayout const& layout) {
-          auto const& ref = layout.get();
-          if (ref == removedPackFormat) {
-            return true;
-          }
-          return ref->get<AudioPackFormatId>() == removedId;
-        });
+        auto pruned =
+            pruneIf(referenceLayouts, [&](ReferenceLayout const& layout) {
+              auto const& ref = layout.get();
+              if (ref == removedPackFormat) {
+                return true;
+              }
+              return ref->get<AudioPackFormatId>() == removedId;
+            });
         if (pruned) {
           if (referenceLayouts.empty()) {
             info.unset<ReferenceLayouts>();
@@ -214,16 +213,13 @@ namespace adm {
     }
 
     void prunePackFormatIdRefs(
-        Document& document,
-        AudioPackFormatId const& removedId,
+        Document& document, AudioPackFormatId const& removedId,
         std::shared_ptr<AudioPackFormat> const& removedPackFormat) {
       for (auto const& programme : document.getElements<AudioProgramme>()) {
         if (programme->has<AuthoringInformation>()) {
           auto info = programme->get<AuthoringInformation>();
-          if (pruneAuthoringInformationPackFormatIdRefs(
-                  info,
-                  removedId,
-                  removedPackFormat)) {
+          if (pruneAuthoringInformationPackFormatIdRefs(info, removedId,
+                                                        removedPackFormat)) {
             programme->set(std::move(info));
           }
         }
@@ -235,9 +231,8 @@ namespace adm {
       }
     }
 
-    void pruneObjectIdRefs(
-        Document& document,
-        std::shared_ptr<AudioObject> const& removedObject) {
+    void pruneObjectIdRefs(Document& document,
+                           std::shared_ptr<AudioObject> const& removedObject) {
       for (auto const& programme : document.getElements<AudioProgramme>()) {
         pruneElementLoudnessObjectRefs(programme, removedObject);
       }
@@ -268,28 +263,29 @@ namespace adm {
     ElementMapping mapping;
     auto elements = copyAllElements(shared_from_this(), mapping);
     for (auto& e : elements) {
-      if (auto v = boost::get<std::shared_ptr<AudioProgramme>>(&e)) {
+      if (auto v = std::get_if<std::shared_ptr<AudioProgramme>>(&e)) {
         AudioProgrammeAttorney::setParent(*v, copy);
         copy->audioProgrammes_.push_back(*v);
-      } else if (auto v = boost::get<std::shared_ptr<AudioContent>>(&e)) {
+      } else if (auto v = std::get_if<std::shared_ptr<AudioContent>>(&e)) {
         AudioContentAttorney::setParent(*v, copy);
         copy->audioContents_.push_back(*v);
-      } else if (auto v = boost::get<std::shared_ptr<AudioObject>>(&e)) {
+      } else if (auto v = std::get_if<std::shared_ptr<AudioObject>>(&e)) {
         AudioObjectAttorney::setParent(*v, copy);
         copy->audioObjects_.push_back(*v);
-      } else if (auto v = boost::get<std::shared_ptr<AudioPackFormat>>(&e)) {
+      } else if (auto v = std::get_if<std::shared_ptr<AudioPackFormat>>(&e)) {
         AudioPackFormatAttorney::setParent(*v, copy);
         copy->audioPackFormats_.push_back(*v);
-      } else if (auto v = boost::get<std::shared_ptr<AudioChannelFormat>>(&e)) {
+      } else if (auto v =
+                     std::get_if<std::shared_ptr<AudioChannelFormat>>(&e)) {
         AudioChannelFormatAttorney::setParent(*v, copy);
         copy->audioChannelFormats_.push_back(*v);
-      } else if (auto v = boost::get<std::shared_ptr<AudioStreamFormat>>(&e)) {
+      } else if (auto v = std::get_if<std::shared_ptr<AudioStreamFormat>>(&e)) {
         AudioStreamFormatAttorney::setParent(*v, copy);
         copy->audioStreamFormats_.push_back(*v);
-      } else if (auto v = boost::get<std::shared_ptr<AudioTrackFormat>>(&e)) {
+      } else if (auto v = std::get_if<std::shared_ptr<AudioTrackFormat>>(&e)) {
         AudioTrackFormatAttorney::setParent(*v, copy);
         copy->audioTrackFormats_.push_back(*v);
-      } else if (auto v = boost::get<std::shared_ptr<AudioTrackUid>>(&e)) {
+      } else if (auto v = std::get_if<std::shared_ptr<AudioTrackUid>>(&e)) {
         AudioTrackUidAttorney::setParent(*v, copy);
         copy->audioTrackUids_.push_back(*v);
       }
@@ -312,10 +308,10 @@ namespace adm {
       idAssigner_.assignId(*programme);
       AudioProgrammeAttorney::setParent(programme, shared_from_this());
       audioProgrammes_.push_back(programme);
-      AudioProgrammeAttorney::setAuthoringInformationParent(
-          programme, shared_from_this());
-      AudioProgrammeAttorney::setLoudnessMetadataParent(
-          programme, shared_from_this());
+      AudioProgrammeAttorney::setAuthoringInformationParent(programme,
+                                                            shared_from_this());
+      AudioProgrammeAttorney::setLoudnessMetadataParent(programme,
+                                                        shared_from_this());
       for (auto& reference : programme->getReferences<AudioContent>()) {
         add(reference);
       }
@@ -331,8 +327,8 @@ namespace adm {
       idAssigner_.assignId(*content);
       AudioContentAttorney::setParent(content, shared_from_this());
       audioContents_.push_back(content);
-      AudioContentAttorney::setLoudnessMetadataParent(
-          content, shared_from_this());
+      AudioContentAttorney::setLoudnessMetadataParent(content,
+                                                      shared_from_this());
       for (auto& reference : content->getReferences<AudioObject>()) {
         add(reference);
       }
@@ -522,15 +518,13 @@ namespace adm {
   namespace {
     template <typename Element>
     void validateTagGroupReferences(
-        Document const& doc,
-        std::vector<std::shared_ptr<Element>> const& refs,
+        Document const& doc, std::vector<std::shared_ptr<Element>> const& refs,
         const char* elementType) {
       for (auto const& ref : refs) {
         auto parent = ref->getParent().lock();
         if (parent && parent.get() != &doc) {
-          throw std::runtime_error(
-              std::string{"TagGroup cannot refer to an "} + elementType +
-              " in a different document");
+          throw std::runtime_error(std::string{"TagGroup cannot refer to an "} +
+                                   elementType + " in a different document");
         }
       }
     }
@@ -547,7 +541,8 @@ namespace adm {
     for (auto const& group : tagList.get<TagGroups>()) {
       auto groupParent = group.getParent().lock();
       if (groupParent && groupParent != document) {
-        throw std::runtime_error("TagGroup already belongs to another Document");
+        throw std::runtime_error(
+            "TagGroup already belongs to another Document");
       }
       validateTagGroupReferences(*this, group.audioProgrammes_,
                                  "AudioProgramme");
@@ -829,11 +824,12 @@ namespace adm {
   }
 
   template <typename Element>
-  bool Document::checkParent(const std::shared_ptr<Element> &element, const char *type) {
+  bool Document::checkParent(const std::shared_ptr<Element>& element,
+                             const char* type) {
     auto parentPtr = element->getParent().lock();
     if (parentPtr && parentPtr.get() != this)
-      throw std::runtime_error(
-          std::string{type} + " already belongs to another Document");
+      throw std::runtime_error(std::string{type} +
+                               " already belongs to another Document");
     else
       return static_cast<bool>(parentPtr);
   }
